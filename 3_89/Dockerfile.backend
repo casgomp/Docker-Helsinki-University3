@@ -1,0 +1,21 @@
+FROM golang:1.27-alpine AS build-stage
+
+WORKDIR /usr/src/app
+
+COPY code/example-backend .
+
+ENV CGO_ENABLED=0
+
+RUN go mod download && go build && go test ./...
+
+FROM scratch
+
+COPY --from=build-stage /usr/src/app/server /server
+
+ENV PORT=8080 REQUEST_ORIGIN=http://localhost:5001
+
+EXPOSE 8080
+
+USER 10001
+
+CMD ["./server"]
